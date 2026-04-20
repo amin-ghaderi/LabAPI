@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("LabAPI")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9f6ea1a6cc5ef4940045ec2e5452466e1459597d")]
 [assembly: System.Reflection.AssemblyProductAttribute("LabAPI")]
 [assembly: System.Reflection.AssemblyTitleAttribute("LabAPI")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

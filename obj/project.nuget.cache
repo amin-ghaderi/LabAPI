@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "ICQG96zQ0Qo=",
+  "dgSpecHash": "5heX6NPGPo4=",
   "success": true,
-  "projectFilePath": "C:\\Users\\Public\\Myapps\\LabAPI\\LabAPI.csproj",
+  "projectFilePath": "C:\\Users\\public\\myapps\\labapi\\LabAPI.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\info\\.nuget\\packages\\humanizer.core\\2.14.1\\humanizer.core.2.14.1.nupkg.sha512",
     "C:\\Users\\info\\.nuget\\packages\\microsoft.build.framework\\18.0.2\\microsoft.build.framework.18.0.2.nupkg.sha512",

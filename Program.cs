@@ -1,4 +1,77 @@
-using API.Data;
+//
+using LabAPI.Data;
+using LabAPI.Models;
+using Microsoft.EntityFrameworkCore;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlite("Data Source=app.db"));
+var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+    db.Database.EnsureCreated();
+
+    if (!db.Games.Any())
+    {
+        db.Games.Add(new Game
+        {
+            TargetNumber = new Random().Next(1, 101),
+            GuessCount = 0
+        });
+
+        db.SaveChanges();
+    }
+}
+
+app.MapGet("/guess", (int number, AppDbContext db) =>
+{
+    var game = db.Games.First();
+
+    game.GuessCount++;
+
+    if (number == game.TargetNumber)
+    {
+        var attempts = game.GuessCount;
+
+        game.TargetNumber = new Random().Next(1, 101);
+        game.GuessCount = 0;
+
+        db.SaveChanges();
+
+        return $"You guessed it in {attempts} attempts";
+    }
+
+    db.SaveChanges();
+
+    if (number < game.TargetNumber)
+        return $"Too low - attempts: {game.GuessCount}";
+
+    return $"Too high - attempts: {game.GuessCount}";
+});
+
+app.MapPost("/reset", (AppDbContext db) =>
+{
+    var game = db.Games.First();
+
+    game.TargetNumber = new Random().Next(1, 101);
+    game.GuessCount = 0;
+
+    db.SaveChanges();
+
+    return "Game has been reset!";
+});
+
+app.Run();
+
+
+
+
+
+
+/*using API.Data;
 using API.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -42,3 +115,4 @@ app.MapDelete("/posts/{id}", (int id, AppDbContext db) =>
 });
 
 app.Run();
+*/
