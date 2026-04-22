@@ -1,12 +1,22 @@
 //
 using LabAPI.Data;
 using LabAPI.Models;
+using LabAPI.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite("Data Source=app.db"));
+builder.Services.AddScoped<IMessageService, ConsoleMessenger>();
+builder.Services.AddScoped<IGameService, GameService>();
 var app = builder.Build();
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
 
 using (var scope = app.Services.CreateScope())
 {
@@ -26,42 +36,25 @@ using (var scope = app.Services.CreateScope())
     }
 }
 
-app.MapGet("/guess", (int number, AppDbContext db) =>
+app.MapGet("/guess", (int number, IGameService gameService) =>
 {
-    var game = db.Games.First();
-
-    game.GuessCount++;
-
-    if (number == game.TargetNumber)
-    {
-        var attempts = game.GuessCount;
-
-        game.TargetNumber = new Random().Next(1, 101);
-        game.GuessCount = 0;
-
-        db.SaveChanges();
-
-        return $"You guessed it in {attempts} attempts";
-    }
-
-    db.SaveChanges();
-
-    if (number < game.TargetNumber)
-        return $"Too low - attempts: {game.GuessCount}";
-
-    return $"Too high - attempts: {game.GuessCount}";
+    return gameService.Guess(number);
 });
 
-app.MapPost("/reset", (AppDbContext db) =>
+app.MapPost("/reset", (IGameService gameService) =>
 {
-    var game = db.Games.First();
+    return gameService.Reset();
+});
 
-    game.TargetNumber = new Random().Next(1, 101);
-    game.GuessCount = 0;
+app.MapPost("/remove", (IMessageService service, string message) =>
+{
+    service.SendMessage(message);
+    return Results.Ok("Message sent");
+});
 
-    db.SaveChanges();
-
-    return "Game has been reset!";
+app.MapGet("/game", (IGameService gameService) =>
+{
+    return gameService.GetGame();
 });
 
 app.Run();
